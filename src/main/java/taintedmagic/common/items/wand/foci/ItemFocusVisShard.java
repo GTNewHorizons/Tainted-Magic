@@ -109,7 +109,7 @@ public class ItemFocusVisShard extends ItemFocusBasic {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean par4) {
         super.addInformation(stack, player, list, par4);
-        if (ConfigHandler.taintStormStaffMultiple != 1) {
+        if (ConfigHandler.visShardStaffMultiple != 1) {
             list = TaintedMagicHelper.addTooltipDamageAndStaffMultiplier(
                     list,
                     ConfigHandler.visShardBaseDamage,
