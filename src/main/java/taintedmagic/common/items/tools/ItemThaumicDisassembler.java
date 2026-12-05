@@ -175,13 +175,7 @@ public class ItemThaumicDisassembler extends Item {
 
         if (s != null && s.getItem() instanceof ItemThaumicDisassembler
                 && (!TaintedMagic.isDashboardActive || DashboardHud.beginDisassemblerMode())) {
-            String str = "\u00A78" + StatCollector.translateToLocal("text.mode")
-                    + ": "
-                    + getModeName(s)
-                    + (getMode(s) == 3 ? "\u00A7c" : "\u00A7a")
-                    + " ("
-                    + getEfficiency(s)
-                    + ")";
+            String str = getHudText(s);
 
             GL11.glPushMatrix();
             GL11.glEnable(GL11.GL_BLEND);
@@ -202,5 +196,11 @@ public class ItemThaumicDisassembler extends Item {
             GL11.glPopMatrix();
             if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
         }
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static String getHudText(ItemStack s) {
+        return "§8" + StatCollector.translateToLocal(
+                "text.mode") + ": " + getModeName(s) + (getMode(s) == 3 ? "§c" : "§a") + " (" + getEfficiency(s) + ")";
     }
 }

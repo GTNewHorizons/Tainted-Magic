@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -16,6 +16,7 @@ import com.gtnewhorizons.dashboard.api.HudRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import taintedmagic.common.items.tools.ItemThaumicDisassembler;
+import taintedmagic.common.registry.ItemRegistry;
 
 /**
  * Lets players move, resize and hide the Katana charge runes and the Thaumic Disassembler mode text in Dashboard's HUD
@@ -31,6 +32,9 @@ public final class DashboardHud {
     private static final float DISASSEMBLER_SCALE = 0.8f;
     private static final int DISASSEMBLER_RAISE = 15;
     private static final ResourceLocation RUNES = new ResourceLocation("thaumcraft", "textures/misc/script.png");
+    private static final int FAST_MODE = 2;
+
+    private static ItemStack sampleDisassembler;
 
     private static final HudElement KATANA_CHARGE = new HudElement(
             "taintedmagic:katana_charge",
@@ -91,18 +95,23 @@ public final class DashboardHud {
         return player != null && player.capabilities.isCreativeMode;
     }
 
-    /** Like the real text, from the held Disassembler, or a sample. */
+    /** The real text of the held Disassembler, or of a sample one in Fast mode. */
     private static String getDisassemblerText() {
-        String mode = StatCollector.translateToLocal("text.mode") + ": ";
         EntityPlayer player = Minecraft.getMinecraft().thePlayer;
         ItemStack held = player != null ? player.getCurrentEquippedItem() : null;
-        if (held != null && held.getItem() instanceof ItemThaumicDisassembler) {
-            return mode + ItemThaumicDisassembler.getModeName(held)
-                    + " ("
-                    + ItemThaumicDisassembler.getEfficiency(held)
-                    + ")";
+        if (held == null || !(held.getItem() instanceof ItemThaumicDisassembler)) {
+            held = getSampleDisassembler();
         }
-        return mode + "Default (3)";
+        return ItemThaumicDisassembler.getHudText(held);
+    }
+
+    private static ItemStack getSampleDisassembler() {
+        if (sampleDisassembler == null) {
+            sampleDisassembler = new ItemStack(ItemRegistry.ItemThaumicDisassembler);
+            sampleDisassembler.setTagCompound(new NBTTagCompound());
+            sampleDisassembler.stackTagCompound.setInteger(ItemThaumicDisassembler.TAG_MODE, FAST_MODE);
+        }
+        return sampleDisassembler;
     }
 
     /** Like the real runes, the first half charged. */
