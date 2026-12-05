@@ -7,6 +7,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import taintedmagic.common.TaintedMagic;
 import taintedmagic.common.items.tools.ItemKatana;
 import taintedmagic.common.items.tools.ItemThaumicDisassembler;
 
@@ -20,7 +21,7 @@ public class HUDHandler {
             ScaledResolution r = event.resolution;
             float pt = event.partialTicks;
 
-            if (mc.currentScreen == null) {
+            if (mc.currentScreen == null || (TaintedMagic.isDashboardActive && DashboardHud.isEditorOpen())) {
                 ItemKatana.renderHUD(r, p, pt);
                 ItemThaumicDisassembler.renderHUD(r, p, pt);
             }
