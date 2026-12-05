@@ -106,7 +106,7 @@ public class TaintedMagicHelper {
                 EnumChatFormatting.BLUE + ""
                         + TaintedMagicHelper.getFocusDamageWithPotency(stack, damage)
                         + " "
-                        + StatCollector.translateToLocal("text.attackdamageequipped"));
+                        + StatCollector.translateToLocal("text.rangeddamage"));
         return list;
     }
 

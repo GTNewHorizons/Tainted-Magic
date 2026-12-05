@@ -105,7 +105,7 @@ public class ItemFocusTaintedBlast extends ItemFocusBasic {
                                 : "10")
                         + " "
                         + StatCollector.translateToLocal("text.radius"));
-        if (ConfigHandler.taintStormStaffMultiple != 1) list = TaintedMagicHelper.addTooltipDamageAndStaffMultiplier(
+        if (ConfigHandler.taintedBlastStaffMultiple != 1) list = TaintedMagicHelper.addTooltipDamageAndStaffMultiplier(
                 list,
                 ConfigHandler.taintedBlastBaseDamage,
                 stack,
@@ -136,7 +136,7 @@ public class ItemFocusTaintedBlast extends ItemFocusBasic {
             if (ents != null && ents.size() > 0) {
                 for (EntityLivingBase e : ents) {
                     if (e != player && e.isEntityAlive() && !e.isEntityInvulnerable()) {
-                        e.attackEntityFrom(DamageSource.magic, damage);
+                        e.attackEntityFrom(DamageSource.causeIndirectMagicDamage(player, player), damage);
                         e.addVelocity(reclining, reclining, reclining);
                     }
                 }

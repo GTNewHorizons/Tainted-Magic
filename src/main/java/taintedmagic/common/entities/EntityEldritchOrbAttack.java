@@ -31,7 +31,7 @@ public class EntityEldritchOrbAttack extends EntityEldritchOrb {
                 Entity ent = mop.entityHit;
                 if (ent instanceof EntityLivingBase) {
                     ((EntityLivingBase) ent)
-                            .attackEntityFrom(DamageSource.causeIndirectMagicDamage(getThrower(), ent), this.dmg);
+                            .attackEntityFrom(DamageSource.causeIndirectMagicDamage(this, getThrower()), this.dmg);
                     if (this.corrosive) {
                         try {
                             ((EntityLivingBase) ent).addPotionEffect(new PotionEffect(Potion.wither.id, 160, 1));
