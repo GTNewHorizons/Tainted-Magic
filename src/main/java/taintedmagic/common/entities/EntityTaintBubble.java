@@ -123,7 +123,7 @@ public class EntityTaintBubble extends EntityThrowable implements IEntityAdditio
 
     public void readEntityFromNBT(NBTTagCompound cmp) {
         super.readEntityFromNBT(cmp);
-        this.damage = cmp.getInteger(TAG_DAMAGE);
+        this.damage = cmp.getFloat(TAG_DAMAGE);
         this.duration = cmp.getInteger(TAG_DURATION);
     }
 
