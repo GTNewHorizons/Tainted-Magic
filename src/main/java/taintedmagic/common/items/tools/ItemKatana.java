@@ -280,53 +280,55 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
         float a = fract;
 
         if ((b || ticksEquipped != 0) && (!TaintedMagic.isDashboardActive || DashboardHud.beginKatanaCharge())) {
-            float tickFract = Math.min((float) p.getItemInUseDuration() / 30.0F, 1.0F);
-
             GL11.glPushMatrix();
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            try {
+                float tickFract = Math.min((float) p.getItemInUseDuration() / 30.0F, 1.0F);
 
-            GL11.glTranslatef(
-                    getHudX(r.getScaledWidth()),
-                    getHudY(r.getScaledHeight(), p.capabilities.isCreativeMode),
-                    0);
-            GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
+                GL11.glTranslatef(
+                        getHudX(r.getScaledWidth()),
+                        getHudY(r.getScaledHeight(), p.capabilities.isCreativeMode),
+                        0);
+                GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
 
-            mc.renderEngine.bindTexture(new ResourceLocation("thaumcraft:textures/misc/script.png"));
+                mc.renderEngine.bindTexture(new ResourceLocation("thaumcraft:textures/misc/script.png"));
 
-            for (int rune = 0; rune < HUD_RUNE_COUNT; rune++) {
-                float red = MathHelper.sin((p.ticksExisted + rune * 5) / 5.0F) * 0.1F + 0.8F;
-                float green = MathHelper.sin((p.ticksExisted + rune * 5) / 7.0F) * 0.1F + 0.7F;
-                float alpha = MathHelper.sin((p.ticksExisted + rune * 5) / 10.0F) * 0.3F;
+                for (int rune = 0; rune < HUD_RUNE_COUNT; rune++) {
+                    float red = MathHelper.sin((p.ticksExisted + rune * 5) / 5.0F) * 0.1F + 0.8F;
+                    float green = MathHelper.sin((p.ticksExisted + rune * 5) / 7.0F) * 0.1F + 0.7F;
+                    float alpha = MathHelper.sin((p.ticksExisted + rune * 5) / 10.0F) * 0.3F;
 
-                float f = 0.0625F * rune;
-                float f1 = f + 0.0625F;
-                float f2 = 0.0F;
-                float f3 = 1.0F;
+                    float f = 0.0625F * rune;
+                    float f1 = f + 0.0625F;
+                    float f2 = 0.0F;
+                    float f3 = 1.0F;
 
-                t.startDrawingQuads();
-
-                t.setBrightness(240);
-                t.setColorRGBA_F(red, green, 0.4F, (alpha + 0.7F) * a);
-                addRuneVertices(t, rune, alpha, f, f1, f2, f3);
-
-                t.draw();
-
-                if ((int) (16 * tickFract) > rune) {
                     t.startDrawingQuads();
 
                     t.setBrightness(240);
-                    t.setColorRGBA_F(1.0F - (0.0625F * rune), 0.0F + (0.0625F * rune), 0.0F, 0.9F + alpha);
+                    t.setColorRGBA_F(red, green, 0.4F, (alpha + 0.7F) * a);
                     addRuneVertices(t, rune, alpha, f, f1, f2, f3);
 
                     t.draw();
+
+                    if ((int) (16 * tickFract) > rune) {
+                        t.startDrawingQuads();
+
+                        t.setBrightness(240);
+                        t.setColorRGBA_F(1.0F - (0.0625F * rune), 0.0F + (0.0625F * rune), 0.0F, 0.9F + alpha);
+                        addRuneVertices(t, rune, alpha, f, f1, f2, f3);
+
+                        t.draw();
+                    }
                 }
+            } finally {
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+                GL11.glPopMatrix();
+                if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
             }
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
-            GL11.glPopMatrix();
-            if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
         }
     }
 

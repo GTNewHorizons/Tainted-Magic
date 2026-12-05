@@ -178,25 +178,24 @@ public class ItemThaumicDisassembler extends Item {
 
         if (s != null && s.getItem() instanceof ItemThaumicDisassembler
                 && (!TaintedMagic.isDashboardActive || DashboardHud.beginDisassemblerMode())) {
-            String str = getHudText(s);
-
             GL11.glPushMatrix();
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GL11.glTranslatef(
-                    getHudX(resolution.getScaledWidth(), getHudWidth(str)),
-                    getHudY(resolution.getScaledHeight(), p.capabilities.isCreativeMode),
-                    0);
-
-            GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
-
-            f.drawStringWithShadow(str, 0, 0, 0xFFFFFF);
-
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
-            GL11.glPopMatrix();
-            if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
+            try {
+                String str = getHudText(s);
+                GL11.glTranslatef(
+                        getHudX(resolution.getScaledWidth(), getHudWidth(str)),
+                        getHudY(resolution.getScaledHeight(), p.capabilities.isCreativeMode),
+                        0);
+                GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
+                f.drawStringWithShadow(str, 0, 0, 0xFFFFFF);
+            } finally {
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+                GL11.glPopMatrix();
+                if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
+            }
         }
     }
 
