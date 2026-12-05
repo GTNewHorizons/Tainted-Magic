@@ -179,10 +179,10 @@ public class ItemThaumicDisassembler extends Item {
         if (s != null && s.getItem() instanceof ItemThaumicDisassembler
                 && (!TaintedMagic.isDashboardActive || DashboardHud.beginDisassemblerMode())) {
             GL11.glPushMatrix();
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             try {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
                 String str = getHudText(s);
                 GL11.glTranslatef(
                         getHudX(resolution.getScaledWidth(), getHudWidth(str)),

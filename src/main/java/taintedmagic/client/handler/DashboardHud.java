@@ -119,29 +119,35 @@ public final class DashboardHud {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glPushMatrix();
-        GL11.glTranslatef(bounds.x, bounds.y, 0);
-        GL11.glScalef(ItemKatana.HUD_SCALE, ItemKatana.HUD_SCALE, 1);
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        for (int rune = 0; rune < ItemKatana.HUD_RUNE_COUNT; rune++) {
-            if (rune < ItemKatana.HUD_RUNE_COUNT / 2) {
-                tessellator.setColorRGBA_F(1 - rune / 16f, rune / 16f, 0, 0.9f);
-            } else {
-                tessellator.setColorRGBA_F(0.8f, 0.7f, 0.4f, 0.7f);
+        try {
+            GL11.glTranslatef(bounds.x, bounds.y, 0);
+            GL11.glScalef(ItemKatana.HUD_SCALE, ItemKatana.HUD_SCALE, 1);
+            Tessellator tessellator = Tessellator.instance;
+            tessellator.startDrawingQuads();
+            for (int rune = 0; rune < ItemKatana.HUD_RUNE_COUNT; rune++) {
+                if (rune < ItemKatana.HUD_RUNE_COUNT / 2) {
+                    tessellator.setColorRGBA_F(1 - rune / 16f, rune / 16f, 0, 0.9f);
+                } else {
+                    tessellator.setColorRGBA_F(0.8f, 0.7f, 0.4f, 0.7f);
+                }
+                float u = rune / 16f;
+                ItemKatana.addRuneVertices(tessellator, rune, 0, u, u + 1 / 16f, 0, 1);
             }
-            float u = rune / 16f;
-            ItemKatana.addRuneVertices(tessellator, rune, 0, u, u + 1 / 16f, 0, 1);
+            tessellator.draw();
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glDisable(GL11.GL_BLEND);
         }
-        tessellator.draw();
-        GL11.glPopMatrix();
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private static void drawDisassemblerPreview(HudBounds bounds) {
         GL11.glPushMatrix();
-        GL11.glTranslatef(bounds.x, bounds.y, 0);
-        GL11.glScalef(ItemThaumicDisassembler.HUD_SCALE, ItemThaumicDisassembler.HUD_SCALE, 1);
-        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(getDisassemblerText(), 0, 0, 0xFFFFFF);
-        GL11.glPopMatrix();
+        try {
+            GL11.glTranslatef(bounds.x, bounds.y, 0);
+            GL11.glScalef(ItemThaumicDisassembler.HUD_SCALE, ItemThaumicDisassembler.HUD_SCALE, 1);
+            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(getDisassemblerText(), 0, 0, 0xFFFFFF);
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 }

@@ -281,10 +281,10 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
 
         if ((b || ticksEquipped != 0) && (!TaintedMagic.isDashboardActive || DashboardHud.beginKatanaCharge())) {
             GL11.glPushMatrix();
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             try {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
                 float tickFract = Math.min((float) p.getItemInUseDuration() / 30.0F, 1.0F);
 
                 GL11.glTranslatef(
