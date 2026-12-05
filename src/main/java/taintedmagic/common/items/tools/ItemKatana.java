@@ -54,6 +54,11 @@ import thaumcraft.common.entities.projectile.EntityExplosiveOrb;
 public class ItemKatana extends Item implements IWarpingGear, IRepairable {
 
     public static final int SUBTYPES = 3;
+    public static final float HUD_SCALE = 0.315F;
+    public static final int HUD_RUNE_SIZE = 16;
+    public static final int HUD_RUNE_COUNT = 16;
+    public static final int HUD_WIDTH = Math.round(HUD_RUNE_COUNT * HUD_RUNE_SIZE * HUD_SCALE);
+    public static final int HUD_HEIGHT = Math.round(HUD_RUNE_SIZE * HUD_SCALE) + 1;
 
     public static final ResourceLocation textureThaumium = new ResourceLocation(
             "taintedmagic:textures/models/ModelKatanaThaumium.png");
@@ -277,23 +282,20 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
         if ((b || ticksEquipped != 0) && (!TaintedMagic.isDashboardActive || DashboardHud.beginKatanaCharge())) {
             float tickFract = Math.min((float) p.getItemInUseDuration() / 30.0F, 1.0F);
 
-            int x = r.getScaledWidth() / 2 + 725;
-            int x2 = x + 16;
-            int y = r.getScaledHeight() / 2 + (p.capabilities.isCreativeMode ? 805 : 755);
-            int y2 = y + 16;
-
             GL11.glPushMatrix();
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
-            float sc = 0.315F;
-
-            GL11.glScalef(sc, sc, sc);
+            GL11.glTranslatef(
+                    getHudX(r.getScaledWidth()),
+                    getHudY(r.getScaledHeight(), p.capabilities.isCreativeMode),
+                    0);
+            GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
 
             mc.renderEngine.bindTexture(new ResourceLocation("thaumcraft:textures/misc/script.png"));
 
-            for (int rune = 0; rune < 16; rune++) {
+            for (int rune = 0; rune < HUD_RUNE_COUNT; rune++) {
                 float red = MathHelper.sin((p.ticksExisted + rune * 5) / 5.0F) * 0.1F + 0.8F;
                 float green = MathHelper.sin((p.ticksExisted + rune * 5) / 7.0F) * 0.1F + 0.7F;
                 float alpha = MathHelper.sin((p.ticksExisted + rune * 5) / 10.0F) * 0.3F;
@@ -307,10 +309,7 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
 
                 t.setBrightness(240);
                 t.setColorRGBA_F(red, green, 0.4F, (alpha + 0.7F) * a);
-                t.addVertexWithUV(x + (rune * 16) - alpha, y2 + alpha, 0, f, f3);
-                t.addVertexWithUV(x2 + (rune * 16) + alpha, y2 + alpha, 0, f1, f3);
-                t.addVertexWithUV(x2 + (rune * 16) + alpha, y - alpha, 0, f1, f2);
-                t.addVertexWithUV(x + (rune * 16) - alpha, y - alpha, 0, f, f2);
+                addRuneVertices(t, rune, alpha, f, f1, f2, f3);
 
                 t.draw();
 
@@ -319,10 +318,7 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
 
                     t.setBrightness(240);
                     t.setColorRGBA_F(1.0F - (0.0625F * rune), 0.0F + (0.0625F * rune), 0.0F, 0.9F + alpha);
-                    t.addVertexWithUV(x + (rune * 16) - alpha, y2 + alpha, 0, f, f3);
-                    t.addVertexWithUV(x2 + (rune * 16) + alpha, y2 + alpha, 0, f1, f3);
-                    t.addVertexWithUV(x2 + (rune * 16) + alpha, y - alpha, 0, f1, f2);
-                    t.addVertexWithUV(x + (rune * 16) - alpha, y - alpha, 0, f, f2);
+                    addRuneVertices(t, rune, alpha, f, f1, f2, f3);
 
                     t.draw();
                 }
@@ -332,6 +328,30 @@ public class ItemKatana extends Item implements IWarpingGear, IRepairable {
             GL11.glPopMatrix();
             if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
         }
+    }
+
+    /** One rune of the row, grown by alpha on each side. */
+    @SideOnly(Side.CLIENT)
+    public static void addRuneVertices(Tessellator t, int rune, float alpha, float u, float u1, float v, float v1) {
+        int left = rune * HUD_RUNE_SIZE;
+        int right = left + HUD_RUNE_SIZE;
+        t.addVertexWithUV(left - alpha, HUD_RUNE_SIZE + alpha, 0, u, v1);
+        t.addVertexWithUV(right + alpha, HUD_RUNE_SIZE + alpha, 0, u1, v1);
+        t.addVertexWithUV(right + alpha, -alpha, 0, u1, v);
+        t.addVertexWithUV(left - alpha, -alpha, 0, u, v);
+    }
+
+    /** Right of the hotbar, kept fully on screen. */
+    @SideOnly(Side.CLIENT)
+    public static int getHudX(int screenWidth) {
+        return MathHelper.clamp_int(Math.round((screenWidth / 2 + 725) * HUD_SCALE), 0, screenWidth - HUD_WIDTH);
+    }
+
+    /** Beside the hotbar, lower in creative where the missing hearts leave room, kept fully on screen. */
+    @SideOnly(Side.CLIENT)
+    public static int getHudY(int screenHeight, boolean creative) {
+        int y = Math.round((screenHeight / 2 + (creative ? 805 : 755)) * HUD_SCALE);
+        return MathHelper.clamp_int(y, 0, screenHeight - HUD_HEIGHT);
     }
 
     public static boolean hasAnyInscription(ItemStack s) {

@@ -15,22 +15,18 @@ import com.gtnewhorizons.dashboard.api.HudRegistry;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import taintedmagic.common.items.tools.ItemKatana;
 import taintedmagic.common.items.tools.ItemThaumicDisassembler;
 import taintedmagic.common.registry.ItemRegistry;
 
 /**
  * Lets players move, resize and hide the Katana charge runes and the Thaumic Disassembler mode text in Dashboard's HUD
- * editor. The only class using Dashboard, so only call it while Dashboard is loaded. Both are drawn shrunk, at spots
- * worked out from the screen center in their shrunk coordinates, so the default bounds copy that math.
+ * editor. The only class using Dashboard, so only call it while Dashboard is loaded. The default bounds come from the
+ * items, which place the real drawing.
  */
 @SideOnly(Side.CLIENT)
 public final class DashboardHud {
 
-    private static final float KATANA_SCALE = 0.315f;
-    private static final int RUNE_SIZE = 16;
-    private static final int RUNE_COUNT = 16;
-    private static final float DISASSEMBLER_SCALE = 0.8f;
-    private static final int DISASSEMBLER_RAISE = 15;
     private static final ResourceLocation RUNES = new ResourceLocation("thaumcraft", "textures/misc/script.png");
     private static final int FAST_MODE = 2;
 
@@ -72,22 +68,25 @@ public final class DashboardHud {
         HudRegistry.endRender();
     }
 
-    /** A row of 16 runes, lower in creative, where the missing hearts leave room. */
+    public static boolean isEditorOpen() {
+        return HudRegistry.isLayoutScreenOpen();
+    }
+
     private static HudBounds getKatanaBounds(int screenWidth, int screenHeight) {
-        int x = Math.round((screenWidth / 2 + 725) * KATANA_SCALE);
-        int y = Math.round((screenHeight / 2 + (isCreative() ? 805 : 755)) * KATANA_SCALE);
         return new HudBounds(
-                x,
-                y,
-                Math.round(RUNE_COUNT * RUNE_SIZE * KATANA_SCALE),
-                Math.round(RUNE_SIZE * KATANA_SCALE) + 1);
+                ItemKatana.getHudX(screenWidth),
+                ItemKatana.getHudY(screenHeight, isCreative()),
+                ItemKatana.HUD_WIDTH,
+                ItemKatana.HUD_HEIGHT);
     }
 
     private static HudBounds getDisassemblerBounds(int screenWidth, int screenHeight) {
-        int x = Math.round((screenWidth / 2 + 100) * DISASSEMBLER_SCALE);
-        int y = Math.round((screenHeight / 2 + (isCreative() ? 230 : 212)) * DISASSEMBLER_SCALE) - DISASSEMBLER_RAISE;
-        int width = Minecraft.getMinecraft().fontRenderer.getStringWidth(getDisassemblerText());
-        return new HudBounds(x, y, Math.round(width * DISASSEMBLER_SCALE), Math.round(9 * DISASSEMBLER_SCALE));
+        int width = ItemThaumicDisassembler.getHudWidth(getDisassemblerText());
+        return new HudBounds(
+                ItemThaumicDisassembler.getHudX(screenWidth, width),
+                ItemThaumicDisassembler.getHudY(screenHeight, isCreative()),
+                width,
+                ItemThaumicDisassembler.HUD_HEIGHT);
     }
 
     private static boolean isCreative() {
@@ -121,21 +120,17 @@ public final class DashboardHud {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glPushMatrix();
         GL11.glTranslatef(bounds.x, bounds.y, 0);
-        GL11.glScalef(KATANA_SCALE, KATANA_SCALE, 1);
+        GL11.glScalef(ItemKatana.HUD_SCALE, ItemKatana.HUD_SCALE, 1);
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
-        for (int rune = 0; rune < RUNE_COUNT; rune++) {
-            if (rune < RUNE_COUNT / 2) {
+        for (int rune = 0; rune < ItemKatana.HUD_RUNE_COUNT; rune++) {
+            if (rune < ItemKatana.HUD_RUNE_COUNT / 2) {
                 tessellator.setColorRGBA_F(1 - rune / 16f, rune / 16f, 0, 0.9f);
             } else {
                 tessellator.setColorRGBA_F(0.8f, 0.7f, 0.4f, 0.7f);
             }
             float u = rune / 16f;
-            int x = rune * RUNE_SIZE;
-            tessellator.addVertexWithUV(x, RUNE_SIZE, 0, u, 1);
-            tessellator.addVertexWithUV(x + RUNE_SIZE, RUNE_SIZE, 0, u + 1 / 16f, 1);
-            tessellator.addVertexWithUV(x + RUNE_SIZE, 0, 0, u + 1 / 16f, 0);
-            tessellator.addVertexWithUV(x, 0, 0, u, 0);
+            ItemKatana.addRuneVertices(tessellator, rune, 0, u, u + 1 / 16f, 0, 1);
         }
         tessellator.draw();
         GL11.glPopMatrix();
@@ -145,7 +140,7 @@ public final class DashboardHud {
     private static void drawDisassemblerPreview(HudBounds bounds) {
         GL11.glPushMatrix();
         GL11.glTranslatef(bounds.x, bounds.y, 0);
-        GL11.glScalef(DISASSEMBLER_SCALE, DISASSEMBLER_SCALE, 1);
+        GL11.glScalef(ItemThaumicDisassembler.HUD_SCALE, ItemThaumicDisassembler.HUD_SCALE, 1);
         Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(getDisassemblerText(), 0, 0, 0xFFFFFF);
         GL11.glPopMatrix();
     }
