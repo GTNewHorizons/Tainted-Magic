@@ -15,6 +15,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -23,6 +24,7 @@ import org.lwjgl.opengl.GL12;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import taintedmagic.client.handler.DashboardHud;
 import taintedmagic.common.TaintedMagic;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -31,6 +33,8 @@ import thaumcraft.common.items.wands.WandManager;
 public class ItemThaumicDisassembler extends Item {
 
     public static final String TAG_MODE = "mode";
+    public static final float HUD_SCALE = 0.8F;
+    public static final int HUD_HEIGHT = Math.round(9 * HUD_SCALE);
 
     public ItemThaumicDisassembler() {
         this.setCreativeTab(TaintedMagic.tabTaintedMagic);
@@ -172,32 +176,50 @@ public class ItemThaumicDisassembler extends Item {
         ItemStack s = mc.thePlayer.getCurrentEquippedItem();
         FontRenderer f = mc.fontRenderer;
 
-        if (s != null && s.getItem() instanceof ItemThaumicDisassembler) {
-            String str = "\u00A78" + StatCollector.translateToLocal("text.mode")
-                    + ": "
-                    + getModeName(s)
-                    + (getMode(s) == 3 ? "\u00A7c" : "\u00A7a")
-                    + " ("
-                    + getEfficiency(s)
-                    + ")";
-
+        if (s != null && s.getItem() instanceof ItemThaumicDisassembler
+                && (!TaintedMagic.isDashboardActive || DashboardHud.beginDisassemblerMode())) {
             GL11.glPushMatrix();
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GL11.glTranslated(0, -15, 0);
-
-            GL11.glScalef(0.8F, 0.8F, 0.8F);
-
-            f.drawStringWithShadow(
-                    str,
-                    resolution.getScaledWidth() / 2 + 100,
-                    resolution.getScaledHeight() / 2 + (p.capabilities.isCreativeMode ? 230 : 212),
-                    0xFFFFFF);
-
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
-            GL11.glPopMatrix();
+            try {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                String str = getHudText(s);
+                GL11.glTranslatef(
+                        getHudX(resolution.getScaledWidth(), getHudWidth(str)),
+                        getHudY(resolution.getScaledHeight(), p.capabilities.isCreativeMode),
+                        0);
+                GL11.glScalef(HUD_SCALE, HUD_SCALE, HUD_SCALE);
+                f.drawStringWithShadow(str, 0, 0, 0xFFFFFF);
+            } finally {
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+                GL11.glPopMatrix();
+                if (TaintedMagic.isDashboardActive) DashboardHud.endRender();
+            }
         }
+    }
+
+    /** Right of the crosshair, kept fully on screen. */
+    @SideOnly(Side.CLIENT)
+    public static int getHudX(int screenWidth, int width) {
+        return MathHelper.clamp_int(Math.round((screenWidth / 2 + 100) * HUD_SCALE), 0, screenWidth - width);
+    }
+
+    /** Below the crosshair, lower in creative, kept fully on screen. */
+    @SideOnly(Side.CLIENT)
+    public static int getHudY(int screenHeight, boolean creative) {
+        int y = Math.round((screenHeight / 2 + (creative ? 230 : 212)) * HUD_SCALE) - 15;
+        return MathHelper.clamp_int(y, 0, screenHeight - HUD_HEIGHT);
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static int getHudWidth(String text) {
+        return Math.round(Minecraft.getMinecraft().fontRenderer.getStringWidth(text) * HUD_SCALE);
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static String getHudText(ItemStack s) {
+        return "§8" + StatCollector.translateToLocal(
+                "text.mode") + ": " + getModeName(s) + (getMode(s) == 3 ? "§c" : "§a") + " (" + getEfficiency(s) + ")";
     }
 }
