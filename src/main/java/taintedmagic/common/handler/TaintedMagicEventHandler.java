@@ -74,7 +74,7 @@ public class TaintedMagicEventHandler {
 
             if (stack.hasTagCompound() && stack.getTagCompound().hasKey("MageMace")) {
                 isMageMaceActive = stack.getTagCompound().getCompoundTag("MageMace").getBoolean("isMageMaceActive");
-                countOfPotency = stack.getTagCompound().getCompoundTag("MageMace").getInteger("potency");
+                countOfPotency = stack.getTagCompound().getCompoundTag("MageMace").getInteger("countOfPotency");
             } else {
                 isMageMaceActive = false;
                 countOfPotency = 0;
@@ -92,8 +92,12 @@ public class TaintedMagicEventHandler {
             }
             // set base damage
             else if (isMageMaceActive && wand.getFocus(stack) != ItemRegistry.ItemFocusMageMace) {
-                if (wand.getRod(stack) instanceof StaffRod) setDamage(stack, 6, 0, false);
-                else setDamage(stack, 0, 0, false);
+                if (wand.getRod(stack) instanceof StaffRod) {
+                    setDamage(stack, 6, 0, false);
+                } else if (stack.hasTagCompound()) {
+                    stack.getTagCompound().removeTag("AttributeModifiers");
+                    stack.getTagCompound().removeTag("MageMace");
+                }
             }
         }
     }
@@ -130,8 +134,9 @@ public class TaintedMagicEventHandler {
 
     @SubscribeEvent
     public void entityAttacked(LivingAttackEvent event) {
-        if (event.source.getEntity() instanceof EntityPlayer) {
-            EntityPlayer player = (EntityPlayer) event.source.getEntity();
+        if ("player".equals(event.source.getDamageType()) && event.source.getSourceOfDamage() instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) event.source.getSourceOfDamage();
+            if (player.worldObj.isRemote) return;
             if (player.getHeldItem() != null && player.getHeldItem().getItem() instanceof ItemWandCasting) {
                 final ItemStack stack = player.getHeldItem();
                 final ItemWandCasting wand = (ItemWandCasting) stack.getItem();

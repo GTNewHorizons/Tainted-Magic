@@ -72,7 +72,7 @@ public class PacketKatanaAttack implements IMessage, IMessageHandler<PacketKatan
                 return null;
             }
 
-            entity.attackEntityFrom(DamageSource.causeIndirectMagicDamage(realPlayer, entity), damage);
+            entity.attackEntityFrom(DamageSource.causeIndirectMagicDamage(realPlayer, realPlayer), damage);
 
             if (leech) {
                 realPlayer.heal(damage * 0.25F);
